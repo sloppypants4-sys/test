@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>GetMC</title>
+    <link
+      rel="icon"
+      href="https://images.icon-icons.com/2699/PNG/512/minecraft_logo_icon_168974.png"
+    />
+
+    <!-- Added for PWA support -->
+    <link rel="manifest" href="/manifest.json">
+    <meta name="theme-color" content="#000000">
+  </head>
+  <body>
+    <!-- Existing site content stays unchanged -->
+
+    <!-- Added Service Worker registration -->
+    <script>
+      if ("serviceWorker" in navigator) {
+        navigator.serviceWorker.register("/sw.js").then(
+          (reg) => console.log("Service Worker registered", reg),
+          (err) => console.error("Service Worker registration failed", err)
+        );
+      }
+
+      let deferredPrompt;
+      window.addEventListener("beforeinstallprompt", (e) => {
+        e.preventDefault();
+        deferredPrompt = e;
+        const installBtn = document.createElement("button");
+        installBtn.innerText = "Install App";
+        installBtn.style.position = "fixed";
+        installBtn.style.bottom = "20px";
+        installBtn.style.right = "20px";
+        installBtn.style.padding = "10px 15px";
+        installBtn.style.borderRadius = "8px";
+        installBtn.style.background = "#000";
+        installBtn.style.color = "#fff";
+        installBtn.style.cursor = "pointer";
+        document.body.appendChild(installBtn);
+
+        installBtn.addEventListener("click", () => {
+          deferredPrompt.prompt();
+          deferredPrompt.userChoice.then(() => {
+            deferredPrompt = null;
+            installBtn.remove();
+          });
+        });
+      });
+    </script>
+  </body>
+</html>
